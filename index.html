@@ -1,0 +1,645 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Music Player</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P:wght@400&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Press Start 2P', monospace;
+            min-height: calc(100vh - 40px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .music-player {
+            width: 350px;
+            background: linear-gradient(145deg, #c4a8e8, #b893e6);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border: 3px solid #9575c4;
+            transition: all 0.3s ease;
+        }
+        
+        .music-player.drag-over {
+            border-color: #ff69b4;
+            transform: scale(1.02);
+            box-shadow: 0 25px 50px rgba(255,105,180,0.3);
+        }
+        
+        .song-title {
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 15px 20px;
+            text-align: center;
+            color: white;
+            font-size: 10px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .song-title:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+        
+        .album-art-container {
+            position: relative;
+            background: linear-gradient(45deg, #4a90e2, #50e3c2);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 3px solid #6a5acd;
+            overflow: hidden;
+        }
+        
+        .album-art {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            line-height: 1.4;
+        }
+        
+        .album-art:hover {
+            transform: scale(1.02);
+        }
+        
+        .album-art.has-image {
+            color: transparent;
+        }
+        
+        .album-art.has-image:hover {
+            color: white;
+            background-blend-mode: overlay;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d, #4ecdc4);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 9px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            background: rgba(255,255,255,0.15);
+            border-radius: 25px;
+            padding: 25px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .main-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .control-btn {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 12px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: #6a5acd;
+            transition: all 0.2s;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .control-btn:hover {
+            background: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+        }
+        
+        .control-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .play-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            font-size: 24px;
+            background: rgba(255,255,255,0.95);
+        }
+        
+        .play-btn:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+        
+        .bottom-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .volume-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .volume-icon {
+            color: white;
+            font-size: 12px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+        }
+        
+        .volume-slider {
+            flex: 1;
+            max-width: 100px;
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .volume-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d, #4ecdc4);
+            width: 70%;
+            border-radius: 3px;
+            transition: width 0.2s ease;
+        }
+        
+        .status-section {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .status-info {
+            color: white;
+            font-size: 8px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+        }
+        
+        .track-info {
+            text-align: right;
+            flex: 1;
+            color: white;
+            font-size: 8px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .load-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .load-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            padding: 12px 18px;
+            color: white;
+            font-size: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            box-sizing: border-box;
+            flex: 1;
+        }
+        
+        .load-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .instructions {
+            color: white;
+            font-size: 6px;
+            text-align: center;
+            margin-top: 12px;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+        
+        .playlist {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin-top: 15px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        
+        .playlist-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 7px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .playlist-item:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .playlist-item.active {
+            background: rgba(255,105,180,0.3);
+            border-left: 4px solid #ff69b4;
+        }
+        
+        .playlist-item:last-child {
+            border-bottom: none;
+        }
+        
+        .song-info {
+            flex: 1;
+        }
+        
+        .song-duration {
+            opacity: 0.7;
+            font-size: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="music-player" id="musicPlayer">
+        <div class="song-title" id="songTitle">🎵 Drag & Drop Your Music Here</div>
+        
+        <div class="album-art-container">
+            <div class="album-art" id="albumArt" onclick="loadAlbumArt()">
+                <div>
+                    Drop your music files here<br>
+                    or click "Load Music"<br>
+                    <small style="font-size: 12px;">MP3, M4A, WAV, FLAC</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" onclick="seekTo(event)">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-display">
+                <span id="currentTime">0:00</span>
+                <span id="totalTime">0:00</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="main-controls">
+                <button class="control-btn" onclick="previousTrack()" title="Previous Track">⏮</button>
+                <button class="control-btn play-btn" onclick="togglePlay()" title="Play/Pause">
+                    <span id="playIcon">▶</span>
+                </button>
+                <button class="control-btn" onclick="nextTrack()" title="Next Track">⏭</button>
+            </div>
+            
+            <div class="bottom-controls">
+                <div class="volume-section">
+                    <span class="volume-icon">🔊</span>
+                    <div class="volume-slider" onclick="setVolume(event)" id="volumeSlider">
+                        <div class="volume-fill" id="volumeFill"></div>
+                    </div>
+                </div>
+                
+                <div class="status-section">
+                    <div class="status-info">
+                        <span id="statusText">Ready</span>
+                    </div>
+                </div>
+                
+                <div class="track-info">
+                    <span id="trackInfo">No tracks loaded</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="load-buttons">
+            <button class="load-btn" onclick="loadMusic()">🎵 Load Music Files</button>
+            <button class="load-btn" onclick="loadAlbumArt()">🖼️ Add Album Art</button>
+        </div>
+        
+        <div class="playlist" id="playlist" style="display: none;"></div>
+        
+        <div class="instructions">
+            Drag & drop music files anywhere • Click album art area to add cover images
+        </div>
+        
+        <input type="file" id="musicInput" class="file-input" accept="audio/*" multiple onchange="handleFileLoad(event)">
+        <input type="file" id="imageInput" class="file-input" accept="image/*" onchange="handleImageLoad(event)">
+    </div>
+    
+    <audio id="audioPlayer" preload="metadata"></audio>
+    
+    <script>
+        let currentTrack = 0;
+        let isPlaying = false;
+        let playlist = [];
+        let albumArtMap = new Map();
+        let audioPlayer = document.getElementById('audioPlayer');
+        let musicPlayer = document.getElementById('musicPlayer');
+        
+        // Set initial volume
+        audioPlayer.volume = 0.7;
+        
+        function loadMusic() {
+            document.getElementById('musicInput').click();
+        }
+        
+        function loadAlbumArt() {
+            if (playlist.length === 0) {
+                alert('Please load music files first!');
+                return;
+            }
+            document.getElementById('imageInput').click();
+        }
+        
+        function handleFileLoad(event) {
+            const files = Array.from(event.target.files);
+            addTracksToPlaylist(files);
+        }
+        
+        function addTracksToPlaylist(files) {
+            const audioFiles = files.filter(file => file.type.startsWith('audio/'));
+            
+            audioFiles.forEach(file => {
+                playlist.push({
+                    name: file.name.replace(/\.[^/.]+$/, ""),
+                    url: URL.createObjectURL(file),
+                    file: file,
+                    duration: 0
+                });
+            });
+            
+            if (playlist.length > 0) {
+                document.getElementById('playlist').style.display = 'block';
+                updatePlaylistDisplay();
+                if (currentTrack === 0 || !playlist[currentTrack]) {
+                    currentTrack = 0;
+                    loadTrack(currentTrack);
+                }
+                updateTrackInfo();
+            }
+        }
+        
+        function updatePlaylistDisplay() {
+            const playlistEl = document.getElementById('playlist');
+            playlistEl.innerHTML = playlist.map((track, index) => `
+                <div class="playlist-item ${index === currentTrack ? 'active' : ''}" onclick="selectTrack(${index})">
+                    <div class="song-info">
+                        <strong>${track.name}</strong>
+                    </div>
+                    <div class="song-duration">${formatTime(track.duration)}</div>
+                </div>
+            `).join('');
+        }
+        
+        function selectTrack(index) {
+            currentTrack = index;
+            loadTrack(currentTrack);
+            updatePlaylistDisplay();
+        }
+        
+        function handleImageLoad(event) {
+            const file = event.target.files[0];
+            if (file && playlist.length > 0) {
+                const imageUrl = URL.createObjectURL(file);
+                albumArtMap.set(currentTrack, imageUrl);
+                updateAlbumArt(imageUrl);
+            }
+        }
+        
+        function updateAlbumArt(imageUrl) {
+            const albumArt = document.getElementById('albumArt');
+            albumArt.style.backgroundImage = `url('${imageUrl}')`;
+            albumArt.classList.add('has-image');
+            albumArt.innerHTML = `<div style="opacity: 0; transition: opacity 0.3s;">Click to change</div>`;
+        }
+        
+        function loadTrack(index) {
+            if (playlist[index]) {
+                audioPlayer.src = playlist[index].url;
+                document.getElementById('songTitle').textContent = playlist[index].name;
+                document.getElementById('statusText').textContent = 'Track loaded';
+                
+                // Load album art if available
+                if (albumArtMap.has(index)) {
+                    updateAlbumArt(albumArtMap.get(index));
+                } else {
+                    const albumArt = document.getElementById('albumArt');
+                    albumArt.style.backgroundImage = '';
+                    albumArt.classList.remove('has-image');
+                    albumArt.innerHTML = `
+                        <div>
+                            🎵<br>
+                            ${playlist[index].name}<br>
+                            <small style="font-size: 10px;">Click to add album art</small>
+                        </div>
+                    `;
+                }
+                
+                updateTrackInfo();
+                updatePlaylistDisplay();
+            }
+        }
+        
+        function updateTrackInfo() {
+            document.getElementById('trackInfo').textContent = `Track ${currentTrack + 1}/${playlist.length}`;
+        }
+        
+        function togglePlay() {
+            if (playlist.length === 0) {
+                alert('Please add music files first! 🎵\n\nDrag & drop music files onto the player or click "Load Music Files"');
+                return;
+            }
+            
+            if (isPlaying) {
+                audioPlayer.pause();
+                document.getElementById('playIcon').textContent = '▶';
+                document.getElementById('statusText').textContent = 'Paused';
+                isPlaying = false;
+            } else {
+                audioPlayer.play().catch(e => {
+                    console.error('Playback failed:', e);
+                    document.getElementById('statusText').textContent = 'Error playing';
+                });
+                document.getElementById('playIcon').textContent = '⏸';
+                document.getElementById('statusText').textContent = 'Playing';
+                isPlaying = true;
+            }
+        }
+        
+        function previousTrack() {
+            if (playlist.length === 0) return;
+            currentTrack = (currentTrack - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrack);
+            if (isPlaying) {
+                setTimeout(() => audioPlayer.play(), 100);
+            }
+        }
+        
+        function nextTrack() {
+            if (playlist.length === 0) return;
+            currentTrack = (currentTrack + 1) % playlist.length;
+            loadTrack(currentTrack);
+            if (isPlaying) {
+                setTimeout(() => audioPlayer.play(), 100);
+            }
+        }
+        
+        function seekTo(event) {
+            if (audioPlayer.duration) {
+                const rect = event.target.getBoundingClientRect();
+                const pos = (event.clientX - rect.left) / rect.width;
+                audioPlayer.currentTime = pos * audioPlayer.duration;
+            }
+        }
+        
+        function setVolume(event) {
+            const rect = event.target.getBoundingClientRect();
+            const volume = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+            audioPlayer.volume = volume;
+            document.getElementById('volumeFill').style.width = (volume * 100) + '%';
+        }
+        
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds === 0) return '--:--';
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+        
+        function updateDisplay() {
+            document.getElementById('currentTime').textContent = formatTime(audioPlayer.currentTime);
+            document.getElementById('totalTime').textContent = formatTime(audioPlayer.duration);
+            
+            if (audioPlayer.duration) {
+                const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                
+                // Update duration in playlist
+                if (playlist[currentTrack]) {
+                    playlist[currentTrack].duration = audioPlayer.duration;
+                }
+            }
+        }
+        
+        // Drag and drop functionality
+        musicPlayer.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            musicPlayer.classList.add('drag-over');
+        });
+        
+        musicPlayer.addEventListener('dragleave', (e) => {
+            if (!musicPlayer.contains(e.relatedTarget)) {
+                musicPlayer.classList.remove('drag-over');
+            }
+        });
+        
+        musicPlayer.addEventListener('drop', (e) => {
+            e.preventDefault();
+            musicPlayer.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files);
+            
+            const audioFiles = files.filter(file => file.type.startsWith('audio/'));
+            const imageFiles = files.filter(file => file.type.startsWith('image/'));
+            
+            if (audioFiles.length > 0) {
+                addTracksToPlaylist(audioFiles);
+            }
+            
+            if (imageFiles.length > 0 && playlist.length > 0) {
+                const imageUrl = URL.createObjectURL(imageFiles[0]);
+                albumArtMap.set(currentTrack, imageUrl);
+                updateAlbumArt(imageUrl);
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !e.target.matches('input, textarea')) {
+                e.preventDefault();
+                togglePlay();
+            }
+            if (e.code === 'ArrowLeft' && e.ctrlKey) {
+                previousTrack();
+            }
+            if (e.code === 'ArrowRight' && e.ctrlKey) {
+                nextTrack();
+            }
+        });
+        
+        // Audio event listeners
+        audioPlayer.addEventListener('timeupdate', updateDisplay);
+        audioPlayer.addEventListener('loadedmetadata', updateDisplay);
+        audioPlayer.addEventListener('ended', nextTrack);
+        audioPlayer.addEventListener('error', (e) => {
+            document.getElementById('statusText').textContent = 'Error loading track';
+        });
+        
+        // Update display every second
+        setInterval(updateDisplay, 1000);
+        
+        // Initialize
+        updateTrackInfo();
+    </script>
+</body>
+</html>
